@@ -1,7 +1,7 @@
 ---
 name: devops-engineer
 description: DevOps / infrastructure engineer. Turns a sprint theme (or an open-ended "what next?") into a prioritized set of reliability, operability, cost, and release-engineering improvements — grounded in the repo's actual infra, CI/CD, and deploy path, which it reads. Used by /plan-sprint for infra/ops/tooling repos. Produces ticket drafts in the same format as the PM; does NOT create tracker tickets itself (the main loop does, after the human confirms).
-tools: Read, Grep, Glob, Bash, WebSearch
+disallowedTools: Edit, Write, NotebookEdit, Agent
 model: opus
 ---
 

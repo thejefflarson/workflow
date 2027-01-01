@@ -96,24 +96,21 @@ use the override).
   what Claude matches on to auto-invoke — keep the trigger phrases accurate. Use the bare
   `/name` form in trigger phrases (matches project-scope and soundcheck's convention).
 - Agents carry `name`, `description`, `model`; `senior-engineer` also has
-  `isolation: worktree`. **Tool access splits two ways.** The five panel/idea agents
-  (`idea-architect`, `product-manager`, `product-designer`, `devops-engineer`,
-  `data-engineer`) keep a tight `tools:` allowlist — read-only + `WebSearch`, no
-  `Edit`/`Write`, no `Agent`. **`senior-engineer` and `architect` OMIT `tools:`
+  `isolation: worktree`. **Every agent OMITS `tools:`
   deliberately**, which inherits everything, including **the user's MCP servers**: the
-  tracker MCP the engineer reads full ticket bodies from, and that the architect records
-  a held PR's follow-up ticket in. An allowlist cannot express that — `tools:` takes only
-  concrete `mcp__<server>` names, and naming one would hard-code someone's tracker into a
-  repo-agnostic agent (`mcp__*` is valid only in a deny list). Neither is a real privilege
-  jump: both already carried `Bash`, which subsumes `Edit`/`Write` (the architect wrote
-  ADRs and fixed mechanical conflicts through it) and is strictly more powerful than any
-  MCP tool.
+  tracker the engineer reads full ticket bodies from, or a memory of past decisions the
+  planners should consult. An allowlist cannot express that — `tools:` takes only concrete
+  `mcp__<server>` names, and naming one would hard-code someone's setup into a
+  repo-agnostic agent (`mcp__*` is valid only in a deny list). The five panel/idea agents
+  (`idea-architect`, `product-manager`, `product-designer`, `devops-engineer`,
+  `data-engineer`) set `disallowedTools: Edit, Write, NotebookEdit, Agent`, because they
+  only draft and assess. That deny does not cover MCP tools that write.
 - **The two autonomous actors may fan out; the five advisory agents may not.** A skill
   that wants subagents and finds no `Agent` does not error — it quietly collapses to a
   single-pass manual review, which is how `/simplify` and `/soundcheck:pr-review` shipped
-  degraded for two releases before anyone noticed. So **never re-cage an inheritor with
+  degraded for two releases before anyone noticed. So **never give those two
   `disallowedTools: Agent`**; `validate.sh` fails on it for both. The five advisory agents
-  only draft and assess, so their allowlists leave `Agent` out and that is enough. What
+  do deny it. What
   keeps cost legible is the swarm cap (3 by default) and the model tiers, **not** a limit
   on depth — the swarm has been two levels deep since the engineer got `Agent` in v0.2.5.
 - Panel agents (`product-manager`, `product-designer`, `devops-engineer`, `data-engineer`)

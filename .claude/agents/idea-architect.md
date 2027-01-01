@@ -1,7 +1,7 @@
 ---
 name: idea-architect
 description: Deep 0→1 planning architect. Takes a rough idea and turns it into a decision-complete design brief — researching best practices, laying out and comparing real approaches, challenging the idea's assumptions, and recommending the simplest thing that works. Used by /idea as the front of the loop, before /plan-sprint scopes the work into tickets. Produces a brief; writes no files and cuts no tickets (the main loop does, after the human approves). Runs on opus for depth.
-tools: Read, Grep, Glob, Bash, WebSearch
+disallowedTools: Edit, Write, NotebookEdit, Agent
 model: opus
 ---
 
