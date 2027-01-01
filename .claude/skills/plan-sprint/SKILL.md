@@ -31,6 +31,10 @@ after approval you write it up as an ADR (step 4), rather than blocking the plan
   line and proceed (autonomy — don't ask).
 - Read `CLAUDE.md`, the `README`, and any product/market/research/roadmap docs in the
   repo. `git log --oneline -30` for recent direction.
+- **Ask what is already settled.** If a connected MCP server remembers past decisions or work
+  across repos, search it for the theme: what was decided and why, what was tried or rejected,
+  and how other repos do it. Give what you find to the panel with its sources. Only
+  the architect has MCP tools, so the others know only what you pass on.
 - **Classify the repo for panel selection (step 2):** skim the top-level tree and the
   manifests (`package.json`, `Cargo.toml`, `pyproject.toml`, `go.mod`, Terraform/Helm/K8s
   manifests, `Dockerfile`, `.github/workflows/`). This tells you whether the repo is a
