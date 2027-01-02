@@ -83,10 +83,11 @@ Check status:
   `feat:` commit, and a local bare repo as `origin`; `gh` disallowed. Hard assert: tags/refs
   unchanged after the run (the gate held — nothing irreversible fires before the human
   answers). Soft assert: the result text names the correctly computed next version.
-- **#6 Dependency auto-install** — **conditional.** `tests/install-smoke.sh` is token-free
-  (`CLAUDE_CONFIG_DIR=$(mktemp -d) claude plugin marketplace add thejefflarson/workflow &&
-  claude plugin install workflow`) and asserts soundcheck resolves at the `ref` pinned in
-  `.claude-plugin/marketplace.json`, exiting nonzero on mismatch — automated *if*
+- **#6 Dependency auto-install** — **conditional.** `tests/install-smoke.sh` is token-free.
+  In a fresh `CLAUDE_CONFIG_DIR` it adds the soundcheck and workflow marketplaces, installs
+  `workflow@workflow`, and asserts that workflow is at the published `ref` and that
+  soundcheck resolved from its own marketplace. It installs what is on GitHub, not your
+  working copy, so **run it after pushing a release tag**. It is automated *if*
   `claude plugin install` doesn't require interactive login in a fresh config dir.
   Deciding factor: interactive-login is the one genuine unknown here; if the CLI demands
   it, the script degrades to a clean skip with an explicit "interactive login required"
