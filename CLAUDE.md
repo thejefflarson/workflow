@@ -158,5 +158,6 @@ accurate, versioned metadata** — this is easy to forget and ships a wrong list
 - Refresh `description` / `keywords` in **both** manifests if the command set changed.
 
 Then merge to `main` and push the `vX.Y.Z` tag **at that commit** — the git tag IS the
-release: the marketplace source `ref` resolves it and there is no separate build/publish
-pipeline. Never move a published tag — cut a new version instead.
+release: the marketplace source `ref` resolves it, so installs need nothing else. Pushing the
+tag also runs `.github/workflows/release.yml`, which adds the entry to GitHub's Releases page
+with notes generated from PR titles. Never move a published tag — cut a new version instead.
