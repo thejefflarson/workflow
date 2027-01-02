@@ -84,6 +84,10 @@ tickets; the data engineer returns data-quality/pipeline/schema/ML-lifecycle tic
 architect returns a feasibility + sequencing assessment and a hard filter on anything the
 repo's constraints make impossible. (All panelists emit the same ticket-draft format.)
 
+**Tell every agent, the architect included, not to mutate anything**: read and search only, through any
+tool, including MCP and `Bash`. No edits, tickets, comments or
+messages; they return drafts, and you do the writing after the step-4 approval.
+
 ## 3. Synthesize the plan (you)
 
 Merge the panel's output into one sprint plan. For each surviving item produce a

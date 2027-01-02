@@ -104,7 +104,8 @@ use the override).
   repo-agnostic agent (`mcp__*` is valid only in a deny list). The five panel/idea agents
   (`idea-architect`, `product-manager`, `product-designer`, `devops-engineer`,
   `data-engineer`) set `disallowedTools: Edit, Write, NotebookEdit, Agent`, because they
-  only draft and assess. That deny does not cover MCP tools that write.
+  only draft and assess. That deny does not cover MCP tools that write,
+  so `/idea` and `/plan-sprint` tell the agents they dispatch not to mutate anything.
 - **The two autonomous actors may fan out; the five advisory agents may not.** A skill
   that wants subagents and finds no `Agent` does not error — it quietly collapses to a
   single-pass manual review, which is how `/simplify` and `/soundcheck:pr-review` shipped

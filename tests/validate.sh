@@ -170,6 +170,7 @@ ps=.claude/skills/plan-sprint/SKILL.md
 assert_has "$ps" "tracker.json" "plan-sprint: tracker config"
 assert_has "$ps" "sprint-backlog.md" "plan-sprint: markdown-backlog fallback"
 assert_has "$ps" "docs/adr/" "plan-sprint: ADR write"
+assert_has "$ps" "not to mutate anything" "plan-sprint: tells the panel not to mutate"
 assert_has "$ps" "/work" "plan-sprint: auto-advances to /work"
 for p in product-manager product-designer devops-engineer data-engineer; do
   assert_has "$ps" "$p" "plan-sprint: names $p"
@@ -184,6 +185,7 @@ grep -qiE 'never (move|re-push|force)' "$dp" && pass "deploy: tag-immutability r
 # idea: brief + adr + handoff
 id=.claude/skills/idea/SKILL.md
 assert_has "$id" "idea-architect" "idea: dispatches idea-architect"
+assert_has "$id" "not to mutate anything" "idea: tells the architect not to mutate"
 assert_has "$id" "docs/ideas/" "idea: writes brief to docs/ideas/"
 assert_has "$id" "/plan-sprint" "idea: hands off to plan-sprint"
 

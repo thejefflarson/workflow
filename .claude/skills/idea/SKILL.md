@@ -42,6 +42,10 @@ approaches**, challenges the idea's assumptions, recommends the simplest approac
 works, resolves the load-bearing decisions, and returns a decision-complete brief. It
 writes no files and cuts no tickets — it returns the brief to you.
 
+**Tell the agent not to mutate anything**: read and search only, through any
+tool, including MCP and `Bash`. No edits, tickets, comments or messages; it returns the
+brief and you do the writing.
+
 (If the `idea-architect` agent isn't available — e.g. running outside the plugin — fall
 back to a general planning agent with the same brief and the same "research, compare
 approaches, challenge assumptions, be decision-complete, bias to simplicity" instructions.)
