@@ -29,9 +29,6 @@ questionnaire.
 - Read `CLAUDE.md`, the `README`, and any relevant product/architecture docs and
   `docs/adr/` so the brief is grounded in *this* repo's reality, constraints, and
   direction. `git log --oneline -20` for recent context.
-- If a connected MCP server remembers past decisions or work across repos, search it for the
-  idea: what was decided and why, what was tried or rejected. Give what you find to the
-  architect with its sources. It has no MCP tools, so it knows only what you pass on.
 - Note the release model (this framework assumes a **tagged merge to `main`**) so the
   plan lands shippable.
 
@@ -44,6 +41,10 @@ It researches best practices and prior art (WebSearch), lays out **2–3 genuine
 approaches**, challenges the idea's assumptions, recommends the simplest approach that
 works, resolves the load-bearing decisions, and returns a decision-complete brief. It
 writes no files and cuts no tickets — it returns the brief to you.
+
+**Tell the agent not to mutate anything**: read and search only, through any
+tool, including MCP and `Bash`. No edits, tickets, comments or messages; it returns the
+brief and you do the writing.
 
 (If the `idea-architect` agent isn't available — e.g. running outside the plugin — fall
 back to a general planning agent with the same brief and the same "research, compare

@@ -95,32 +95,24 @@ for a in $AGENTS; do
   f=".claude/agents/$a.md"
   [ "$(fm_val "$f" name)" = "$a" ] && pass "$a: name matches file" || fail "$a: frontmatter name != file"
   [ -n "$(fm_val "$f" description)" ] && pass "$a: has description" || fail "$a: missing description"
-  case "$a" in
-    senior-engineer|architect)
-      # Deliberately no allowlist: inherits built-ins AND the user's MCP servers.
-      # Repo-agnostic — we can't name their tracker's server, and `tools:` has no
-      # wildcard granting all MCP (`mcp__*` works only in disallowedTools).
-      [ -z "$(fm_val "$f" tools)" ] && pass "$a: omits tools (inherits built-ins + MCP)" \
-        || fail "$a: must OMIT tools so it inherits MCP"
-      ;;
-    *)
-      [ -n "$(fm_val "$f" tools)" ] && pass "$a: has tools" || fail "$a: missing tools"
-      ;;
-  esac
+  # No agent has an allowlist: each inherits the built-ins AND the user's MCP servers.
+  # We can't name those servers, and `tools:` has no wildcard granting all MCP (`mcp__*`
+  # works only in disallowedTools).
+  [ -z "$(fm_val "$f" tools)" ] && pass "$a: omits tools (inherits built-ins + MCP)" \
+    || fail "$a: must OMIT tools so it inherits MCP"
   want=$(expected_model "$a"); got=$(fm_val "$f" model)
   [ "$got" = "$want" ] && pass "$a: model=$got" || fail "$a: model is '$got', expected '$want'"
 done
-# Tool access splits two ways. The five panel/idea agents keep a tight allowlist:
-# read-only, no Agent. senior-engineer and architect omit `tools:` to inherit MCP, so
-# for them the one-level-deep rule is enforced by a DENY, not by omission —
+# The five panel/idea agents only draft and assess, so they deny editing and spawning.
 # `disallowedTools` is honored in agent frontmatter and subtracts from the inherited set.
 for a in $AGENTS; do
   case "$a" in senior-engineer|architect) continue ;; esac
-  f=".claude/agents/$a.md"; tools=$(fm_val "$f" tools)
-  echo "$tools" | grep -qE "Edit|Write" && fail "$a should NOT have Edit/Write (read-only role)" || pass "$a is read-only"
-  echo "$tools" | grep -q "Agent" && fail "$a should NOT have Agent (fan-out lives in the main loop)" || pass "$a cannot spawn subagents"
+  deny=",$(fm_val ".claude/agents/$a.md" disallowedTools | tr -d ' '),"
+  for t in Edit Write NotebookEdit Agent; do
+    case "$deny" in *",$t,"*) pass "$a denies $t" ;; *) fail "$a must deny $t (advisory role)" ;; esac
+  done
 done
-# Neither inheritor may be re-caged with a deny. A skill that wants to fan out and finds
+# The engineer and architect may not be caged with that deny. A skill that wants to fan out and finds
 # no Agent does not error — it quietly collapses to a single-pass manual review, which is
 # how /simplify and /soundcheck:pr-review shipped degraded for two releases.
 for a in senior-engineer architect; do
@@ -178,6 +170,7 @@ ps=.claude/skills/plan-sprint/SKILL.md
 assert_has "$ps" "tracker.json" "plan-sprint: tracker config"
 assert_has "$ps" "sprint-backlog.md" "plan-sprint: markdown-backlog fallback"
 assert_has "$ps" "docs/adr/" "plan-sprint: ADR write"
+assert_has "$ps" "not to mutate anything" "plan-sprint: tells the panel not to mutate"
 assert_has "$ps" "/work" "plan-sprint: auto-advances to /work"
 for p in product-manager product-designer devops-engineer data-engineer; do
   assert_has "$ps" "$p" "plan-sprint: names $p"
@@ -192,6 +185,7 @@ grep -qiE 'never (move|re-push|force)' "$dp" && pass "deploy: tag-immutability r
 # idea: brief + adr + handoff
 id=.claude/skills/idea/SKILL.md
 assert_has "$id" "idea-architect" "idea: dispatches idea-architect"
+assert_has "$id" "not to mutate anything" "idea: tells the architect not to mutate"
 assert_has "$id" "docs/ideas/" "idea: writes brief to docs/ideas/"
 assert_has "$id" "/plan-sprint" "idea: hands off to plan-sprint"
 

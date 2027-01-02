@@ -26,7 +26,7 @@ mechanical read of one line — a human can do that read, and so can ~150 lines 
 ```
 
 Runs in CI on every push. Checks manifests, structure, frontmatter (incl. the per-role
-`model:` tiers and tight tool allowlists), the bare-name reference convention, and the
+`model:` tiers and tool access), the bare-name reference convention, and the
 load-bearing content invariants from `CLAUDE.md` (engineer worktree guard + no-self-merge,
 architect never `--admin`, the soundcheck pass, tracker fallbacks, the shared
 ticket-draft block). It also runs `claude plugin validate` when the CLI is on PATH. Run it

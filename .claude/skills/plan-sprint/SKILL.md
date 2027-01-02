@@ -31,10 +31,6 @@ after approval you write it up as an ADR (step 4), rather than blocking the plan
   line and proceed (autonomy — don't ask).
 - Read `CLAUDE.md`, the `README`, and any product/market/research/roadmap docs in the
   repo. `git log --oneline -30` for recent direction.
-- **Ask what is already settled.** If a connected MCP server remembers past decisions or work
-  across repos, search it for the theme: what was decided and why, what was tried or rejected,
-  and how other repos do it. Give what you find to the panel with its sources. Only
-  the architect has MCP tools, so the others know only what you pass on.
 - **Classify the repo for panel selection (step 2):** skim the top-level tree and the
   manifests (`package.json`, `Cargo.toml`, `pyproject.toml`, `go.mod`, Terraform/Helm/K8s
   manifests, `Dockerfile`, `.github/workflows/`). This tells you whether the repo is a
@@ -87,6 +83,10 @@ promising items; the devops engineer returns reliability/toil/cost/release-engin
 tickets; the data engineer returns data-quality/pipeline/schema/ML-lifecycle tickets; the
 architect returns a feasibility + sequencing assessment and a hard filter on anything the
 repo's constraints make impossible. (All panelists emit the same ticket-draft format.)
+
+**Tell every agent, the architect included, not to mutate anything**: read and search
+only, through any tool, including MCP and `Bash`. No edits, tickets, comments or messages;
+they return drafts, and you do the writing after the step-4 approval.
 
 ## 3. Synthesize the plan (you)
 
