@@ -202,6 +202,11 @@ for p in $PANELISTS; do
   [ "$ok" = 1 ] && pass "$p emits the shared ticket-draft block" || fail "$p is missing ticket-draft fields"
 done
 
+sect "Release workflow"
+rl=.github/workflows/release.yml
+assert_has "$rl" 'tags: ["v*"]' "release: runs on a version tag"
+assert_has "$rl" "gh release create" "release: creates the GitHub Releases entry"
+
 # ── Optional: claude plugin validate (if the CLI is present) ─────────
 sect "claude plugin validate"
 if have claude; then
