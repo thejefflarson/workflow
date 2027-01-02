@@ -10,8 +10,6 @@
 # Idiom: same pass()/fail() reporting as tests/validate.sh, nonzero exit on any
 # real failure. Portable to bash 3.2 (macOS): no associative arrays.
 set -uo pipefail
-cd "$(dirname "$0")/.." || exit 2
-REPO="$(pwd)"
 
 fails=0
 pass() { printf '  \033[32mok\033[0m   %s\n' "$1"; }
@@ -58,7 +56,7 @@ looks_like_auth_prompt() {
 
 sect "Preflight"
 if ! have claude; then fail "claude CLI not on PATH — install-smoke requires it"; fi
-if ! have jq; then fail "jq not on PATH — install-smoke requires it to read the pinned ref"; fi
+if ! have jq; then fail "jq not on PATH — install-smoke requires it to read the installed versions"; fi
 if [ "$fails" -ne 0 ]; then
   printf '\n\033[31mCannot run install-smoke checks.\033[0m\n'
   exit 2
@@ -66,28 +64,25 @@ fi
 pass "claude CLI found: $(claude --version 2>/dev/null || echo unknown)"
 pass "jq found"
 
-ref=$(jq -r '.plugins[] | select(.name=="soundcheck") | .source.ref // empty' "$REPO/.claude-plugin/marketplace.json" 2>/dev/null)
-if [ -z "$ref" ]; then
-  fail_and_exit "no soundcheck source.ref pinned in .claude-plugin/marketplace.json"
-fi
-pass "pinned ref read from marketplace.json: $ref"
-
 CONFIG_DIR=$(mktemp -d "${TMPDIR:-/tmp}/wf-install-smoke.XXXXXX") || { fail "mktemp -d failed"; exit 1; }
 cleanup() { rm -rf "$CONFIG_DIR"; }
 trap cleanup EXIT
 
 sect "Marketplace add (isolated CLAUDE_CONFIG_DIR)"
-mkt_out=$(CLAUDE_CONFIG_DIR="$CONFIG_DIR" run_with_timeout 60 claude plugin marketplace add thejefflarson/workflow 2>&1)
-mkt_status=$?
-printf '%s\n' "$mkt_out" | sed 's/^/    /'
-if [ "$mkt_status" -ne 0 ]; then
-  looks_like_auth_prompt "$mkt_out" && skip_auth "marketplace add"
-  fail_and_exit "marketplace add failed (exit $mkt_status)"
-fi
-pass "marketplace added"
+# soundcheck first: Claude Code does not add a dependency's marketplace for you.
+for mkt in soundcheck workflow; do
+  mkt_out=$(CLAUDE_CONFIG_DIR="$CONFIG_DIR" run_with_timeout 60 claude plugin marketplace add "thejefflarson/$mkt" 2>&1)
+  mkt_status=$?
+  printf '%s\n' "$mkt_out" | sed 's/^/    /'
+  if [ "$mkt_status" -ne 0 ]; then
+    looks_like_auth_prompt "$mkt_out" && skip_auth "marketplace add $mkt"
+    fail_and_exit "marketplace add $mkt failed (exit $mkt_status)"
+  fi
+  pass "marketplace added: $mkt"
+done
 
 sect "Plugin install (best-effort)"
-inst_out=$(CLAUDE_CONFIG_DIR="$CONFIG_DIR" run_with_timeout 90 claude plugin install workflow 2>&1)
+inst_out=$(CLAUDE_CONFIG_DIR="$CONFIG_DIR" run_with_timeout 90 claude plugin install workflow@workflow 2>&1)
 inst_status=$?
 printf '%s\n' "$inst_out" | sed 's/^/    /'
 if [ "$inst_status" -ne 0 ]; then
@@ -96,18 +91,27 @@ if [ "$inst_status" -ne 0 ]; then
 fi
 pass "workflow plugin installed"
 
-sect "Verify soundcheck resolved at pinned ref"
+sect "Verify installed versions"
 list_json=$(CLAUDE_CONFIG_DIR="$CONFIG_DIR" claude plugin list --json 2>/dev/null)
-installed_version=$(printf '%s' "$list_json" | jq -r '[.[] | select(.id | startswith("soundcheck@"))][0].version // empty' 2>/dev/null)
-if [ -z "$installed_version" ]; then
-  fail "soundcheck not found in installed plugin list (dependency auto-install did not resolve)"
+installed_version() { printf '%s' "$list_json" | jq -r --arg id "$1" '.[] | select(.id == $id and .enabled) | .version // empty' 2>/dev/null; }
+
+# The published ref, not this checkout's: the install comes from GitHub, and a release
+# branch names a tag that does not exist yet.
+published="$CONFIG_DIR/plugins/marketplaces/workflow/.claude-plugin/marketplace.json"
+ref=$(jq -r '.plugins[] | select(.name=="workflow") | .source.ref // empty' "$published" 2>/dev/null)
+got=$(installed_version workflow@workflow)
+if [ -n "$ref" ] && [ "$got" = "${ref#v}" ]; then
+  pass "workflow installed at the published ref ($ref)"
 else
-  want_version="${ref#v}"
-  if [ "$installed_version" = "$want_version" ]; then
-    pass "soundcheck installed at pinned ref ($ref -> version $installed_version)"
-  else
-    fail "soundcheck version mismatch: installed $installed_version, marketplace.json pins $ref (want $want_version)"
-  fi
+  fail "workflow version mismatch: installed '$got', published marketplace.json names '$ref'"
+fi
+
+# No version to compare: soundcheck releases on its own schedule.
+got=$(installed_version soundcheck@soundcheck)
+if [ -n "$got" ]; then
+  pass "soundcheck resolved from its own marketplace ($got)"
+else
+  fail "soundcheck@soundcheck not installed and enabled (dependency auto-install did not resolve)"
 fi
 
 # ── Result ───────────────────────────────────────────────────────────
